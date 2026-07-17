@@ -1,199 +1,109 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
+    <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cài Đặt Lối Tắt</title>
-    
-    <!-- Nhúng manifest cấu hình shortcut -->
-    <link rel="manifest" href="manifest.json">
-    
-    <!-- Các cấu hình ép giao diện chạy mượt trên iOS -->
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Tên Lối Tắt">
-    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/7075/7075373.png">
-
+    <title>Shortcut từ JSON</title>
+    <link rel="manifest" href="shortcut.json">
     <style>
+        :root {
+            color-scheme: light;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             margin: 0;
-            padding: 0;
-            background-color: #f0f2f5;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5f7ff, #eef3ff);
+            color: #14213d;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
-            overflow: hidden;
-        }
-
-        .main-card {
-            text-align: center;
-            padding: 20px;
-            max-width: 320px;
-            background: #ffffff;
-            border-radius: 16px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-        }
-
-        .main-card h3 {
-            margin: 10px 0;
-            color: #222;
-        }
-
-        .main-card p {
-            font-size: 14px;
-            color: #666;
-            line-height: 1.4;
-        }
-
-        /* --- STYLE BANNER CHỈ TAY DÀNH CHO IOS --- */
-        #ios-pointer-banner {
-            display: none; /* Ẩn mặc định, chỉ hiện trên iPhone */
-            position: fixed;
-            bottom: 60px; /* Căn chỉnh vừa vặn ngay trên thanh công cụ Safari */
-            left: 50%;
-            transform: translateX(-50%);
-            width: 88%;
-            max-width: 340px;
-            background: rgba(255, 255, 255, 0.95);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
-            border-radius: 13px;
-            padding: 16px;
-            z-index: 9999;
+            padding: 24px;
             box-sizing: border-box;
-            border: 0.5px solid rgba(0, 0, 0, 0.15);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            animation: fadeInUp 0.4s ease-out;
         }
 
-        .ios-text {
-            font-size: 14px;
-            color: #1c1c1e;
-            text-align: center;
-            line-height: 1.5;
+        .app {
+            width: min(900px, 100%);
+            background: #fff;
+            border-radius: 24px;
+            box-shadow: 0 20px 45px rgba(20, 33, 61, 0.12);
+            padding: 28px;
         }
 
-        /* Icon nút Share Safari */
-        .safari-share-icon {
-            display: inline-block;
-            width: 18px;
-            height: 18px;
-            vertical-align: middle;
-            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23007aff" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></svg>') no-repeat center;
-            background-size: contain;
-            margin: 0 2px;
+        .title {
+            margin: 0 0 8px;
+            font-size: 28px;
         }
 
-        /* Mũi tên nhấp nháy chỉ xuống */
-        .arrow-down {
-            position: absolute;
-            bottom: -15px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 0;
-            height: 0;
-            border-left: 12px solid transparent;
-            border-right: 12px solid transparent;
-            border-top: 15px solid rgba(255, 255, 255, 0.95);
-            filter: drop-shadow(0 4px 2px rgba(0,0,0,0.05));
-            animation: bounceArrow 0.8s infinite alternate ease-in-out;
+        .subtitle {
+            margin: 0 0 20px;
+            color: #5c6784;
         }
 
-        /* --- CÁC HIỆU ỨNG CHUYỂN ĐỘNG (ANIMATION) --- */
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translate(-50%, 30px); }
-            to { opacity: 1; transform: translate(-50%, 0); }
-        }
-
-        @keyframes bounceArrow {
-            from { transform: translate(-50%, 0); }
-            to { transform: translate(-50%, 10px); } /* Nhấp nháy thụt thò xuống nút Share */
-        }
-
-        /* Khu vực nút bấm dành cho Android */
-        #android-zone {
-            display: none;
-            margin-top: 15px;
-        }
-        .btn-android {
-            background: #007aff;
-            color: #fff;
-            border: none;
+        .install-btn {
+            border: 0;
             padding: 12px 20px;
-            border-radius: 8px;
-            font-weight: bold;
-            width: 100%;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
             cursor: pointer;
+        }
+
+        .shortcut-list {
+            margin-top: 20px;
+            display: grid;
+            gap: 12px;
+        }
+
+        .shortcut-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 18px;
+            border: 1px solid #e7ebf5;
+            border-radius: 16px;
+            background: #f8faff;
+        }
+
+        .shortcut-card h2 {
+            margin: 0 0 4px;
+            font-size: 18px;
+        }
+
+        .shortcut-card p {
+            margin: 0;
+            color: #5c6784;
+            font-size: 14px;
+        }
+
+        .card-btn {
+            border: 0;
+            background: #eaf2ff;
+            color: #0056b3;
+            padding: 8px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .empty {
+            color: #5c6784;
+            padding: 12px 0;
         }
     </style>
 </head>
 <body>
+    <main class="app">
+        <h1 class="title" id="appTitle">Shortcut</h1>
+        <p class="subtitle">Danh sách shortcut được render từ file JSON.</p>
+        <button id="installBtn" class="install-btn">Tạo Shortcut</button>
+        <div id="shortcutList" class="shortcut-list"></div>
+    </main>
 
-    <!-- Giao diện nền của trang web -->
-    <div class="main-card">
-        <img src="https://cdn-icons-png.flaticon.com/512/7075/7075373.png" width="60" height="60" alt="Icon">
-        <h3>Cài đặt Lối tắt</h3>
-        <p>Thêm trang web này ra màn hình điện thoại để truy cập nhanh chỉ với 1 lượt bấm.</p>
-        
-        <!-- Nút bấm này sẽ tự động hiện nếu người dùng dùng Android -->
-        <div id="android-zone">
-            <button class="btn-android" id="btnAndroidInstall">Thêm Vào Màn Hình</button>
-        </div>
-    </div>
-
-    <!-- BANNER CHỈ MŨI TÊN DÀNH CHO IPHONE -->
-    <div id="ios-pointer-banner">
-        <div class="ios-text">
-            Tải shortcut về màn hình chính iPhone: <br>
-            Bấm vào nút <strong>Chia sẻ</strong> <span class="safari-share-icon"></span> ở dưới đáy trình duyệt, sau đó chọn <strong>"Thêm vào MH chính"</strong>.
-        </div>
-        <!-- Mũi tên hoạt họa trỏ thẳng vào nút giữa của thanh công cụ Safari -->
-        <div class="arrow-down"></div>
-    </div>
-
-    <script>
-        // 1. Kích hoạt Service Worker (Bắt buộc cho PWA)
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('sw.js');
-        }
-
-        // 2. Kiểm tra môi trường thiết bị
-        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-        const isStandalone = window.navigator.standalone === true; // Kiểm tra xem người dùng đã mở từ shortcut chưa
-
-        const iosBanner = document.getElementById('ios-pointer-banner');
-        const androidZone = document.getElementById('android-zone');
-
-        // Xử lý riêng cho iPhone
-        if (isIOS) {
-            if (!isStandalone) {
-                // Nếu đang mở bằng Safari thường, hiện bảng hướng dẫn và mũi tên nhấp nháy
-                iosBanner.style.display = 'block';
-            }
-        }
-
-        // 3. Xử lý riêng cho Android (Hiện nút bấm tích hợp hệ thống)
-        let deferredPrompt;
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-            if (!isIOS && !isStandalone) {
-                androidZone.style.display = 'block';
-            }
-        });
-
-        const btnAndroidInstall = document.getElementById('btnAndroidInstall');
-        if (btnAndroidInstall) {
-            btnAndroidInstall.addEventListener('click', async () => {
-                if (!deferredPrompt) return;
-                deferredPrompt.prompt();
-                await deferredPrompt.userChoice;
-                deferredPrompt = null;
-                androidZone.style.display = 'none';
-            });
-        }
-    </script>
+    <script src="script.js"></script>
 </body>
 </html>

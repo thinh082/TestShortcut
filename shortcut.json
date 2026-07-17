@@ -1,0 +1,35 @@
+{
+  "name": "Phần mềm quản lý sixos",
+  "short_name": "Sixos",
+  "start_url": "https://daotao.sixossoft.com",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#007bff",
+  "icons": [
+    {
+      "src": "assets/logo1.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/logo1.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Tra kết quả nội soi",
+      "short_name": "Nội soi",
+      "description": "Mở đường dẫn video tra kết quả nội soi",
+      "url": "https://daotao.sixossoft.com",
+      "icons": [
+        {
+          "src": "assets/logo1.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}
