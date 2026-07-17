@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tạo Lối Tắt Màn Hình</title>
+    
+    <!-- Nhúng manifest cấu hình shortcut -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Cấu hình riêng hỗ trợ hiển thị đẹp trên iOS -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="MyShortcut">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/7075/7075373.png">
+
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            text-align: center;
+            background-color: #f4f6f9;
+            padding: 50px 20px;
+            margin: 0;
+        }
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        h2 { color: #333; margin-bottom: 10px; }
+        p { color: #666; font-size: 15px; line-height: 1.5; }
+        
+        /* Style cho nút bấm Android */
+        #android-zone { display: none; margin-top: 20px; }
+        .btn-install {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s;
+        }
+        .btn-install:hover { background-color: #0056b3; }
+
+        /* Style cho hướng dẫn iOS */
+        #ios-zone { display: none; margin-top: 25px; text-align: left; background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #ff9500; }
+        .ios-icon { display: inline-block; width: 20px; height: 20px; vertical-align: middle; background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23007aff" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></svg>') no-repeat center; background-size: contain; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Tạo Lối Tắt Ra Màn Hình</h2>
+    <p>Bấm vào nút bên dưới để thêm trang web này ra màn hình chính điện thoại của bạn như một ứng dụng.</p>
+
+    <!-- Khu vực xử lý cho Android -->
+    <div id="android-zone">
+        <button class="btn-install" id="btnInstall">THÊM RA MÀN HÌNH CHÍNH</button>
+    </div>
+
+    <!-- Khu vực xử lý cho iOS (iPhone/iPad) -->
+    <div id="ios-zone">
+        <strong style="color: #ff9500;">Hướng dẫn cho iPhone:</strong>
+        <ol style="padding-left: 20px; margin: 10px 0 0 0; color: #444; font-size: 14px;">
+            <li>Bấm vào nút <strong>Chia sẻ (Share)</strong> <span class="ios-icon"></span> ở thanh công cụ phía dưới trình duyệt Safari.</li>
+            <li>Cuộn xuống dưới chọn <strong>Thêm vào MH chính (Add to Home Screen)</strong>.</li>
+            <li>Chọn <strong>Thêm (Add)</strong> ở góc trên bên phải là xong!</li>
+        </ol>
+    </div>
+</div>
+
+<script>
+    // 1. Đăng ký Service Worker (Bắt buộc phải có để kích hoạt tính năng Shortcut PWA)
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js')
+            .then(() => console.log("Service Worker đã đăng ký thành công."))
+            .catch((err) => console.log("Lỗi đăng ký SW: ", err));
+    }
+
+    // Kiểm tra xem có phải hệ điều hành iOS (iPhone/iPad) hay không
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    const iosZone = document.getElementById('ios-zone');
+    const androidZone = document.getElementById('android-zone');
+
+    if (isIOS) {
+        // Nếu là iOS, hiển thị phần hướng dẫn thủ công (vì Apple chặn không cho kích hoạt bằng code)
+        iosZone.style.display = 'block';
+    }
+
+    // 2. Xử lý logic hiện nút bấm cài đặt dành cho Android
+    let deferredPrompt;
+    const btnInstall = document.getElementById('btnInstall');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+        // Ngăn trình duyệt Android tự động hiện banner mặc định xấu xí
+        e.preventDefault();
+        // Lưu lại sự kiện để kích hoạt sau khi người dùng bấm nút
+        deferredPrompt = e;
+        
+        // Chỉ hiển thị khu vực nút bấm Android khi trình duyệt đã sẵn sàng
+        if (!isIOS) {
+            androidZone.style.display = 'block';
+        }
+    });
+
+    btnInstall.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        
+        // Hiện hộp thoại hỏi "Thêm vào màn hình chính" của hệ điều hành
+        deferredPrompt.prompt();
+        
+        // Chờ người dùng phản hồi (Đồng ý hoặc Từ chối)
+        const { outcome } = await deferredPrompt.userChoice;
+        console.log(`Người dùng đã chọn: ${outcome}`);
+        
+        // Xóa biến tạm sau khi đã thực hiện xong
+        deferredPrompt = null;
+        // Ẩn nút bấm đi
+        androidZone.style.display = 'none';
+    });
+
+    // Ẩn nút đi nếu shortcut đã được cài đặt thành công trước đó
+    window.addEventListener('appinstalled', () => {
+        console.log('Shortcut đã được cài đặt thành công.');
+        androidZone.style.display = 'none';
+    });
+</script>
+
+</body>
+</html>
